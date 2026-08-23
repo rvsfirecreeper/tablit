@@ -9,23 +9,20 @@ use crate::index::{self, Index};
 use crate::objects::{ObjectKind, write_object};
 use crate::repo::{DIR_NAME, Repo};
 
-pub fn run(paths: Vec<PathBuf>) -> Result<()> {
+pub fn run(paths: &[PathBuf]) -> Result<()> {
     let cwd = env::current_dir()?;
     let repo = Repo::discover(&cwd)?;
     let mut idx = index::read_index(&repo)?;
 
-    for path in &paths {
+    for path in paths {
         let abs = if path.is_absolute() {
             path.clone()
         } else {
             cwd.join(path)
         };
-        let walker = WalkDir::new(&abs).into_iter().filter_entry(|e| {
-            e.file_name()
-                .to_str()
-                .map(|n| n != DIR_NAME)
-                .unwrap_or(true)
-        });
+        let walker = WalkDir::new(&abs)
+            .into_iter()
+            .filter_entry(|e| e.file_name().to_str() != Some(DIR_NAME));
         for entry in walker {
             let entry = entry?;
             if entry.file_type().is_file() {
