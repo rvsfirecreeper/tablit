@@ -49,7 +49,7 @@ pub fn parse_dir_key(key: &str) -> Option<DirEntry<'_>> {
     }
 }
 
-pub fn make_dir_key(entry: DirEntry<'_>) -> String {
+pub fn make_dir_key(entry: &DirEntry<'_>) -> String {
     match entry {
         DirEntry::Subdir(name) => format!("{DIR_PREFIX}.{DIR_ROLE_SUBDIR}.{name}"),
         DirEntry::File(name) => format!("{DIR_PREFIX}.{DIR_ROLE_FILE}.{name}"),
@@ -96,11 +96,11 @@ mod tests {
 
     #[test]
     fn dir_key_round_trip_with_dotted_name() {
-        let key = make_dir_key(DirEntry::File("notes.txt"));
+        let key = make_dir_key(&DirEntry::File("notes.txt"));
         assert_eq!(key, "directory.file.notes.txt");
         assert_eq!(parse_dir_key(&key), Some(DirEntry::File("notes.txt")));
 
-        let key2 = make_dir_key(DirEntry::Subdir("my.backup.dir"));
+        let key2 = make_dir_key(&DirEntry::Subdir("my.backup.dir"));
         assert_eq!(
             parse_dir_key(&key2),
             Some(DirEntry::Subdir("my.backup.dir"))

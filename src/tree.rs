@@ -41,11 +41,11 @@ fn write_dir(repo: &Repo, dir: &BTreeMap<String, Node>) -> Result<Hash> {
     for (name, node) in dir {
         match node {
             Node::File(hash_hex) => {
-                table.insert(make_dir_key(DirEntry::File(name)), hash_hex.clone());
+                table.insert(make_dir_key(&DirEntry::File(name)), hash_hex.clone());
             }
             Node::Dir(sub) => {
                 let sub_hash = write_dir(repo, sub)?;
-                table.insert(make_dir_key(DirEntry::Subdir(name)), sub_hash.to_hex());
+                table.insert(make_dir_key(&DirEntry::Subdir(name)), sub_hash.to_hex());
             }
         }
     }

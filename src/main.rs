@@ -1,4 +1,5 @@
-#[warn(clippy::pedantic)]
+#![warn(clippy::pedantic)]
+
 mod cli;
 mod commands;
 mod hash;
@@ -17,10 +18,10 @@ fn main() {
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Init => commands::init::run(),
-        Command::Add { paths } => commands::add::run(paths),
+        Command::Add { paths } => commands::add::run(&paths),
         Command::Commit { message } => commands::commit::run(message),
         Command::Log => commands::log::run(),
-        Command::Checkout { target } => commands::checkout::run(target),
+        Command::Checkout { target } => commands::checkout::run(&target),
     };
 
     if let Err(err) = result {

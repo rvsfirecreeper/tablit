@@ -25,7 +25,7 @@ impl ObjectKind {
     }
 }
 
-/// Build the plaintext frame: magic(4) + version(1) + kind(1) + payload_len(8 LE) + payload.
+/// Build the plaintext frame: magic(4) + version(1) + kind(1) + `payload_len` (8 bytes, LE) + payload.
 fn frame_encode(kind: ObjectKind, payload: &[u8]) -> Vec<u8> {
     let mut frame = Vec::with_capacity(14 + payload.len());
     frame.extend_from_slice(MAGIC);
@@ -48,7 +48,9 @@ fn frame_decode(frame: &[u8]) -> Result<(ObjectKind, &[u8])> {
         bail!("unsupported object version {version} — future format, upgrade tablit");
     }
     let kind = ObjectKind::from_byte(frame[5])?;
-    let payload_len = u64::from_le_bytes(frame[6..14].try_into().unwrap()) as usize;
+    let payload_len_raw = u64::from_le_bytes(frame[6..14].try_into().unwrap());
+    let payload_len =
+        usize::try_from(payload_len_raw).context("object payload length overflows usize")?;
     let payload = &frame[14..];
     if payload.len() != payload_len {
         bail!(
@@ -136,7 +138,7 @@ mod tests {
         let shard = path.parent().unwrap();
         let leftover_tmp = fs::read_dir(shard)
             .unwrap()
-            .filter_map(|e| e.ok())
+            .filter_map(Result::ok)
             .any(|e| e.file_name().to_string_lossy().starts_with(".tmp-"));
         assert!(!leftover_tmp);
     }

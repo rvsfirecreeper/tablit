@@ -12,11 +12,11 @@ use crate::repo::Repo;
 use crate::table::{self, COMMIT_TREE};
 use crate::tree;
 
-pub fn run(target: String) -> Result<()> {
+pub fn run(target: &str) -> Result<()> {
     let cwd = env::current_dir()?;
     let repo = Repo::discover(&cwd)?;
 
-    let (commit_hash, new_head) = resolve_target(&repo, &target)?;
+    let (commit_hash, new_head) = resolve_target(&repo, target)?;
 
     let (kind, payload) = read_object(&repo, &commit_hash)?;
     if kind != ObjectKind::Table {
@@ -81,17 +81,15 @@ fn resolve_target(repo: &Repo, target: &str) -> Result<(Hash, Head)> {
 }
 
 fn prune_empty_parents(root: &Path, file_path: &Path) {
-    let mut dir = file_path.parent().map(|p| p.to_path_buf());
+    let mut dir = file_path.parent().map(Path::to_path_buf);
     while let Some(d) = dir {
         if d == *root {
             break;
         }
-        let is_empty = fs::read_dir(&d)
-            .map(|mut it| it.next().is_none())
-            .unwrap_or(false);
+        let is_empty = fs::read_dir(&d).is_ok_and(|mut it| it.next().is_none());
         if is_empty {
             let _ = fs::remove_dir(&d);
-            dir = d.parent().map(|p| p.to_path_buf());
+            dir = d.parent().map(Path::to_path_buf);
         } else {
             break;
         }
